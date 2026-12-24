@@ -46,7 +46,8 @@ export function json(path: string, comments = false, strictKeys = false) {
   const tree = parseTree(text, errors, { allowTrailingComma: comments, disallowComments: !comments });
   requireMatch(tree && !errors.length, "invalid JSON input");
   uniqueKeys(tree);
-  return getNodeValue(tree);
+  // Ajv's uniqueItems comparison expects ordinary objects, not null prototypes.
+  return comments ? structuredClone(getNodeValue(tree)) : JSON.parse(text);
 }
 
 export function canonical(value: unknown): string {

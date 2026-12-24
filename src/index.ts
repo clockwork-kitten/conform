@@ -2,7 +2,7 @@ import type { EngineCheckOptions } from "@clockwork-kitten/canon";
 import type { CodeOptions } from "@clockwork-kitten/crucible";
 import type { EngineResult, PolicyLock } from "@clockwork-kitten/crux/types";
 import { hash, requireMatch, validate } from "./common.js";
-import { reconcile, snapshot, verifyPartial } from "./lock.js";
+import { committedLock, reconcile, snapshot, verifyPartial } from "./lock.js";
 export { ResolutionError } from "./common.js";
 export { resolveBundle, verifyInstallation } from "./installation.js";
 export { resolveEffectivePolicy, readLock, writeLock } from "./lock.js";
@@ -76,7 +76,9 @@ export async function run(options: RunOptions): Promise<RunPartials> {
     throw new RangeError("Only static partials are available");
   }
   const resolved = await snapshot(documentation.repositoryRoot, environment);
-  reconcile(lock, resolved.lock);
+  const committed = committedLock(documentation.repositoryRoot);
+  reconcile(committed, resolved.lock);
+  reconcile(lock, committed);
   const { baseline: _, ...content } = effectivePolicy;
   requireMatch(hash(content) === hash(resolved.effectivePolicy), "effective policy mismatch");
   requireMatch(!code.repositoryGlossary && !documentation.repositoryConfig,

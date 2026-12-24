@@ -9,7 +9,7 @@ import { getManifest as crucible } from "@clockwork-kitten/crucible";
 import data from "../bundles/t0.json" with { type: "json" };
 import { canonical, hash, treeHash } from "../dist/common.js";
 import { validateBundle } from "../dist/installation.js";
-import { assembleLock, persist, policyInputs, reconcile, verifyPartial } from "../dist/lock.js";
+import { assembleLock, committedLock, persist, policyInputs, reconcile, verifyPartial } from "../dist/lock.js";
 import { readLock, resolveEffectivePolicy, writeLock } from "../dist/index.js";
 import npm from "../package-lock.json" with { type: "json" };
 
@@ -123,11 +123,12 @@ test("AC3: reconcile entire lock and both partial identities, without changing o
 
 test("sole writer: canonical idempotent output, no overwrite on failed resolution", async t => {
   const { root, lock, path } = fixture(t);
+  assert.throws(() => committedLock(root), /missing or invalid local evidence/);
   persist(root, lock);
   persist(root, lock);
   const text = readFileSync(path, "utf8");
   assert.equal(text, canonical(lock) + "\n");
-  reconcile(JSON.parse(text), lock);
+  reconcile(committedLock(root), lock);
   await assert.rejects(writeLock(root), /unsupported/);
   assert.equal(readFileSync(path, "utf8"), text);
   writeFileSync(path, "// seeded-token\n" + text);

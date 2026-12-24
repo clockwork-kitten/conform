@@ -118,9 +118,15 @@ export async function snapshot(root: string, expected?: EngineResult["environmen
   return { lock: assembleLock(bundle, environment, resolution), effectivePolicy: resolution.effectivePolicy };
 }
 
-export async function readLock(root: string): Promise<PolicyLock> {
+export function committedLock(root: string): PolicyLock {
   const actual = offline(() => json(join(inputDirectory(root), lockFile), false, true));
   validate<PolicyLock>("lock", actual);
+  return actual;
+}
+
+/** Reconcile the committed lock against the current offline installation and policy. */
+export async function readLock(root: string): Promise<PolicyLock> {
+  const actual = committedLock(root);
   reconcile(actual, (await snapshot(root)).lock);
   return actual;
 }
