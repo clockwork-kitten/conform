@@ -7,9 +7,11 @@
     "node": "24.x || 26.x"
   },
   "files": [
-    "dist"
+    "dist",
+    "bundles"
   ],
   "exports": {
+    "./bundles/t0": "./bundles/t0.json",
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
@@ -20,15 +22,20 @@
   },
   "scripts": {
     "build": "tsc",
+    "fixture": "npm run build && node test/catalog.mjs",
     "prepack": "npm run build",
-    "lint": "tsc --noEmit && node --check test/scaffold.test.mjs && node --check test/consumer.mjs",
+    "lint": "tsc --noEmit && node --check test/scaffold.test.mjs && node --check test/consumer.mjs && node --check test/catalog.mjs && node --check test/resolution.test.mjs",
     "test": "npm run build && node --test test/*.test.mjs",
     "check": "npm run lint && npm test"
   },
   "dependencies": {
     "@clockwork-kitten/canon": "0.2.0-alpha.1",
     "@clockwork-kitten/crucible": "0.1.0-alpha.1",
-    "@clockwork-kitten/crux": "0.1.0-alpha.3"
+    "@clockwork-kitten/crux": "0.1.0-alpha.3",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "canonicalize": "2.1.0",
+    "jsonc-parser": "3.3.1"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

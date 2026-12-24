@@ -1,9 +1,11 @@
-import {
-  checkDocumentation,
-  type EngineCheckOptions,
-} from "@clockwork-kitten/canon";
-import { checkCode, type CodeOptions } from "@clockwork-kitten/crucible";
+import type { EngineCheckOptions } from "@clockwork-kitten/canon";
+import type { CodeOptions } from "@clockwork-kitten/crucible";
 import type { EngineResult, PolicyLock } from "@clockwork-kitten/crux/types";
+import { hash, requireMatch, validate } from "./common.js";
+import { committedLock, reconcile, snapshot, verifyPartial } from "./lock.js";
+export { ResolutionError } from "./common.js";
+export { resolveBundle, verifyInstallation } from "./installation.js";
+export { resolveEffectivePolicy, readLock, writeLock } from "./lock.js";
 
 /** Caller-resolved snapshot shared by the contract boundary and both engines. */
 export type PolicyContext = {
@@ -54,7 +56,7 @@ export type RunPartials = {
   crucible: EngineResult;
 };
 
-/** Forward one snapshot. No bundle verification, aggregation or verdict yet. */
+/** Verify one snapshot before calling either engine. No aggregate verdict yet. */
 export async function run(options: RunOptions): Promise<RunPartials> {
   const contracts = checkRepositoryContracts(options);
   const {
@@ -73,6 +75,22 @@ export async function run(options: RunOptions): Promise<RunPartials> {
   if (profile.profileId !== "static") {
     throw new RangeError("Only static partials are available");
   }
+  const resolved = await snapshot(documentation.repositoryRoot, environment);
+  const committed = committedLock(documentation.repositoryRoot);
+  reconcile(committed, resolved.lock);
+  reconcile(lock, committed);
+  const { baseline: _, ...content } = effectivePolicy;
+  requireMatch(hash(content) === hash(resolved.effectivePolicy), "effective policy mismatch");
+  requireMatch(!code.repositoryGlossary && !documentation.repositoryConfig,
+    "incompatible repository-config contracts");
+  requireMatch(code.engineIntegrity === lock.components.crucible.package.integrity, "engine SRI mismatch");
+  if (baseline) {
+    validate("baseline", baseline);
+    requireMatch(baseline.bundleId === lock.bundleId && baseline.effectivePolicyHash === lock.effectivePolicyHash,
+      "baseline mismatch");
+  }
+  const { checkDocumentation } = await import("@clockwork-kitten/canon");
+  const { checkCode } = await import("@clockwork-kitten/crucible");
   const { package: pkg, manifestHash } = lock.components.canon;
   const canon = await checkDocumentation({
     ...documentation,
@@ -88,6 +106,7 @@ export async function run(options: RunOptions): Promise<RunPartials> {
       manifestHash,
     },
   });
+  verifyPartial(canon, lock);
   const crucible = await checkCode({
     ...code,
     ...shared,
@@ -96,5 +115,6 @@ export async function run(options: RunOptions): Promise<RunPartials> {
     exceptions,
     repositoryPolicy,
   });
+  verifyPartial(crucible, lock);
   return { contracts, canon, crucible };
 }
