@@ -1,0 +1,317 @@
+{
+  "bundle": {
+    "schemaVersion": "1.0.0",
+    "bundleId": "conform-t0-candidate.1",
+    "schemaMajors": {
+      "policy": 1,
+      "result": 1,
+      "lock": 1
+    },
+    "resultMajorSupport": {
+      "current": 1
+    },
+    "profiles": [
+      "static",
+      "full"
+    ],
+    "environment": {
+      "nodeMajors": [
+        24,
+        26
+      ],
+      "operatingSystems": [
+        "linux",
+        "darwin"
+      ],
+      "packageManagerLocks": [
+        "package-lock.json",
+        "bun.lock"
+      ],
+      "verdictRuntime": "node"
+    },
+    "capabilities": [
+      "canonical-results",
+      "markdown-analysis",
+      "policy-dispositions",
+      "typescript-analysis"
+    ],
+    "components": {
+      "crux": {
+        "componentId": "crux",
+        "role": "policy",
+        "package": {
+          "name": "@clockwork-kitten/crux",
+          "version": "0.1.0-alpha.3",
+          "registryUrl": "https://registry.npmjs.org/",
+          "integrity": "sha512-7NWduVMDLxX1eO4iNj7B412fzJpgIEMKvzVWKGEu/vDQB8gUpayGPi4RCLU9dfAVhqCBNAHduU5UmXth1NYlbA=="
+        },
+        "capabilities": [],
+        "verdictProducing": false,
+        "manifestHash": null
+      },
+      "canon": {
+        "componentId": "canon",
+        "role": "engine",
+        "package": {
+          "name": "@clockwork-kitten/canon",
+          "version": "0.2.0-alpha.1",
+          "registryUrl": "https://registry.npmjs.org/",
+          "integrity": "sha512-GWVt1mwmF2ZOuSFfe4qm1IrD268MstTsykFfObvC+H7BFz225yjT603FGoNFVVu/oVKtqSWFUF4Ag8Yd/tUi/g=="
+        },
+        "capabilities": [
+          "canonical-results",
+          "markdown-analysis",
+          "policy-dispositions"
+        ],
+        "verdictProducing": true,
+        "manifestHash": "9e5c6cdf8aff49be96590a29b3ac6044e7dc59cfd7a4ac0428cec6f77e377f4c"
+      },
+      "crucible": {
+        "componentId": "crucible",
+        "role": "engine",
+        "package": {
+          "name": "@clockwork-kitten/crucible",
+          "version": "0.1.0-alpha.1",
+          "registryUrl": "https://registry.npmjs.org/",
+          "integrity": "sha512-G+WLR/gTpH8nuD997J74f7jLgN3dugwHGoPbJ49osU0YiH6nukZbCitH2MXB9sALBpM12yDKMMGvIVZ/+YmKlQ=="
+        },
+        "capabilities": [
+          "typescript-analysis"
+        ],
+        "verdictProducing": true,
+        "manifestHash": "8754473bfbfcd6ad1632b68499f5e27217fe82ef2ce7286b57332d9ed3762965"
+      },
+      "conform": {
+        "componentId": "conform",
+        "role": "orchestrator",
+        "package": {
+          "name": "@clockwork-kitten/conform",
+          "version": "2.0.0-alpha.0",
+          "registryUrl": "https://registry.npmjs.org/",
+          "integrity": null
+        },
+        "capabilities": [],
+        "verdictProducing": true,
+        "manifestHash": "b4105b182af9d3f156bf5e45dcb7cb1d466536ec8183fad89f583dbf014831d5"
+      },
+      "tools": [
+        {
+          "componentId": "parser",
+          "role": "tool",
+          "package": {
+            "name": "@typescript-eslint/parser",
+            "version": "8.76.0",
+            "registryUrl": "https://registry.npmjs.org/",
+            "integrity": "sha512-3eGOjslPhz/9Z+UMVI7G/4zPc1PseTX6OufRtD9kdEOyTLNgisAAMFs/3AdMUHzigs+Cdnqz74CsOKJcSouk6g=="
+          },
+          "capabilities": [],
+          "verdictProducing": true,
+          "manifestHash": "5eadf8afbaf6b1ef3767be1e977e07f19526bc65670adc295e66e4160c0bc939"
+        },
+        {
+          "componentId": "ajv",
+          "role": "tool",
+          "package": {
+            "name": "ajv",
+            "version": "8.20.0",
+            "registryUrl": "https://registry.npmjs.org/",
+            "integrity": "sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA=="
+          },
+          "capabilities": [],
+          "verdictProducing": true,
+          "manifestHash": "58b7916053329322758196020069572756d3efb577204dc7124486bc1adc4cb8"
+        },
+        {
+          "componentId": "ajv-formats",
+          "role": "tool",
+          "package": {
+            "name": "ajv-formats",
+            "version": "3.0.1",
+            "registryUrl": "https://registry.npmjs.org/",
+            "integrity": "sha512-8iUql50EUR+uUcdRQ3HDqa6EVyo3docL8g5WJ3FNcWmu62IbkGUue/pEyLBW8VGKKucTPgqeks4fIU1DA4yowQ=="
+          },
+          "capabilities": [],
+          "verdictProducing": true,
+          "manifestHash": "67014fc5b51d57864716fc931723deedfbb1c595b1bff2f7a800d088a3e165cb"
+        },
+        {
+          "componentId": "canonicalize",
+          "role": "tool",
+          "package": {
+            "name": "canonicalize",
+            "version": "2.1.0",
+            "registryUrl": "https://registry.npmjs.org/",
+            "integrity": "sha512-F705O3xrsUtgt98j7leetNhTWPe+5S72rlL5O4jA1pKqBVQ/dT1O1D6PFxmSXvc0SUOinWS57DKx0I3CHrXJHQ=="
+          },
+          "capabilities": [],
+          "verdictProducing": true,
+          "manifestHash": "54f904158a8499bdeed05b66fccccabb005a75db93c784683245b4c163245888"
+        },
+        {
+          "componentId": "eslint",
+          "role": "tool",
+          "package": {
+            "name": "eslint",
+            "version": "9.39.5",
+            "registryUrl": "https://registry.npmjs.org/",
+            "integrity": "sha512-DgZS62aPLXKlnxILS/AYCoRvHaZeXceIzlXPkkGGzJWSow1aEk0lbTlxUSlyjC8jcaKxAdOnTDz+o1JFSBsyjw=="
+          },
+          "capabilities": [],
+          "verdictProducing": true,
+          "manifestHash": "25bc04b42bb697adbabf3266f13a70a93c56cab849c51f71a8d21213c24e0cad"
+        },
+        {
+          "componentId": "jsonc-parser",
+          "role": "tool",
+          "package": {
+            "name": "jsonc-parser",
+            "version": "3.3.1",
+            "registryUrl": "https://registry.npmjs.org/",
+            "integrity": "sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ=="
+          },
+          "capabilities": [],
+          "verdictProducing": true,
+          "manifestHash": "499a1fc65430199d4e69ab152b853d6a5ce0adb3d131017c65ed767f5e814b86"
+        },
+        {
+          "componentId": "knip",
+          "role": "tool",
+          "package": {
+            "name": "knip",
+            "version": "5.88.1",
+            "registryUrl": "https://registry.npmjs.org/",
+            "integrity": "sha512-tpy5o7zu1MjawVkLPuahymVJekYY3kYjvzcoInhIchgePxTlo+api90tBv2KfhAIe5uXh+mez1tAfmbv8/TiZg=="
+          },
+          "capabilities": [],
+          "verdictProducing": true,
+          "manifestHash": "6ffa9bc4a717987a31c120571244125e75d72c081ede54d3d6f3afb8dd244e7c"
+        },
+        {
+          "componentId": "markdownlint",
+          "role": "tool",
+          "package": {
+            "name": "markdownlint",
+            "version": "0.38.0",
+            "registryUrl": "https://registry.npmjs.org/",
+            "integrity": "sha512-xaSxkaU7wY/0852zGApM8LdlIfGCW8ETZ0Rr62IQtAnUMlMuifsg09vWJcNYeL4f0anvr8Vo4ZQar8jGpV0btQ=="
+          },
+          "capabilities": [],
+          "verdictProducing": true,
+          "manifestHash": "0e5371182e6f99b2690ba1855eb19c2931f888c284c895e429994957465eb6ca"
+        },
+        {
+          "componentId": "mdast-util-from-markdown",
+          "role": "tool",
+          "package": {
+            "name": "mdast-util-from-markdown",
+            "version": "2.1.0",
+            "registryUrl": "https://registry.npmjs.org/",
+            "integrity": "sha512-KRLgmPaP2H1ul2bpoJkOS+9pAcDAAj9Nu1mqLnh8NLeJG5tlvj42TH80PIGBpROWlRXLk0lDrWNuZCFy/tsB4A=="
+          },
+          "capabilities": [],
+          "verdictProducing": true,
+          "manifestHash": "83247a781556cf1cd4d3f33a2ffa0fb78638a37a2fdf05fa39c80e231c5fc872"
+        },
+        {
+          "componentId": "mdast-util-gfm",
+          "role": "tool",
+          "package": {
+            "name": "mdast-util-gfm",
+            "version": "3.1.0",
+            "registryUrl": "https://registry.npmjs.org/",
+            "integrity": "sha512-0ulfdQOM3ysHhCJ1p06l0b0VKlhU0wuQs3thxZQagjcjPrlFRqY215uZGHHJan9GEAXd9MbfPjFJz+qMkVR6zQ=="
+          },
+          "capabilities": [],
+          "verdictProducing": true,
+          "manifestHash": "eaead7c3e840831963a520a23d011be10ceb87cca41c5446069d2fb60b6ac5da"
+        },
+        {
+          "componentId": "mdast-util-to-string",
+          "role": "tool",
+          "package": {
+            "name": "mdast-util-to-string",
+            "version": "4.0.0",
+            "registryUrl": "https://registry.npmjs.org/",
+            "integrity": "sha512-0H44vDimn51F0YwvxSJSm0eCDOJTRlmN0R1yBh4HLj9wiV1Dn0QoXGbvFAWj2hSItVTlCmBF1hqKlIyUBVFLPg=="
+          },
+          "capabilities": [],
+          "verdictProducing": true,
+          "manifestHash": "7d04234b7a3ebce024afc05735a5fac12f0f53dd8f76e0a7e9a3cf992a2441f2"
+        },
+        {
+          "componentId": "micromark-extension-gfm",
+          "role": "tool",
+          "package": {
+            "name": "micromark-extension-gfm",
+            "version": "3.0.0",
+            "registryUrl": "https://registry.npmjs.org/",
+            "integrity": "sha512-vsKArQsicm7t0z2GugkCKtZehqUm31oeGBV/KVSorWSy8ZlNAv7ytjFhvaryUiCUJYqs+NoE6AFhpQvBTM6Q4w=="
+          },
+          "capabilities": [],
+          "verdictProducing": true,
+          "manifestHash": "83fc55d0c1c393fb91bfceaab7b7f56f7569c9fbff8f35ef984a4860932b84b2"
+        },
+        {
+          "componentId": "prettier",
+          "role": "tool",
+          "package": {
+            "name": "prettier",
+            "version": "3.10.3",
+            "registryUrl": "https://registry.npmjs.org/",
+            "integrity": "sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA=="
+          },
+          "capabilities": [],
+          "verdictProducing": true,
+          "manifestHash": "6aae8ebb331b9345cadf52e758e59f8a08be0c8e477c87a8660981dc34bc93e9"
+        },
+        {
+          "componentId": "typescript",
+          "role": "tool",
+          "package": {
+            "name": "typescript",
+            "version": "5.9.3",
+            "registryUrl": "https://registry.npmjs.org/",
+            "integrity": "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw=="
+          },
+          "capabilities": [],
+          "verdictProducing": true,
+          "manifestHash": "1de2b5eec2543eade566867daa04de1f45ae12dbe85742e264d394b2c7ecfdbf"
+        },
+        {
+          "componentId": "unist-util-visit",
+          "role": "tool",
+          "package": {
+            "name": "unist-util-visit",
+            "version": "5.2.0",
+            "registryUrl": "https://registry.npmjs.org/",
+            "integrity": "sha512-fpsYs/VVoZxfGY9/j3FQpZmN8wdLJaV1Pt38AaJNZu9uKIHcFU3halCdBveEq1HGKO1OEfJY65w1zvoFV1b3qQ=="
+          },
+          "capabilities": [],
+          "verdictProducing": true,
+          "manifestHash": "7de9d3883f4de787dd0d1ca7b0e10bc2a7eebde52692e1ea9569a7923d062b44"
+        }
+      ]
+    }
+  },
+  "installed": {
+    "@clockwork-kitten/crux": "f862fc7ab6532ec0b9e501a146172bb313696b8cd668b5d92af07be7f320168e",
+    "@clockwork-kitten/canon": "d63e5df2aac691b3feb46f418e4a11d4333b65dbb3e32d5809405a72d769a8ff",
+    "@clockwork-kitten/crucible": "cdc7bbb3e72c02b8e43661969e6a62f137229e70854846cf7d946530e1ec1173",
+    "@clockwork-kitten/conform": "97aa48be74e873f708b0e88f609fa6002e2afb0807d3e6fdc4986249ec3cfcfe",
+    "@typescript-eslint/parser": "3c6381b3c8180733402446942800d3033ec06075abb2481a88889d228b2e4e05",
+    "ajv": "1c1a198dcb5e15bdb4413db291c51b92bfd8dee10f8ea9b545df43b2a8f98e1f",
+    "ajv-formats": "773da1bcec4b93a94fabe5c81eafad19f399ca14069b2f7db4e43eeca86fa4ec",
+    "canonicalize": "c97c7450062248329bf5b563a93d64fae829becd069d35c913fe9c75325881f3",
+    "eslint": "389ac4d5ebd019d4f787896510c43a3fa2f4f54941285c7951bdedb9f71cdcbc",
+    "jsonc-parser": "02a14f99cda23667a6f718dcc7102f9646d77bc3959071cdbf742b318f7dfe75",
+    "knip": "060201bc70cf373bff2a4293a069473c96b52d09805a8cbd8b95fdb0d6f66af5",
+    "markdownlint": "e8ab04d817c82fe340ab7ae2b5cc6cacd20c007f6b70ae21ef4eae9981e4ccab",
+    "mdast-util-from-markdown": "eaa1cf8781a8b24f6de3eadeb806f898f531b15ea97d721cd53050ef55d80cfd",
+    "mdast-util-gfm": "701aabc9b3980206366180d837743b29e0410f867e67fa98d9887f2df41b68e3",
+    "mdast-util-to-string": "b605cb9f8795a8513317a48ee5079ad20cc7fe28a070ff8a11fe64ebfabbfb13",
+    "micromark-extension-gfm": "7ba651373cce0f59a4d9894b6d7e19e01a82079c12b2084744ae19a545b41b9c",
+    "prettier": "44f31da3acc1a2e44edbdb211bb8b7a5936d9763f544336f4f0c5c0a675e379b",
+    "typescript": "bc99bab67853dca3e857ab5c7c592dd379f2d8a12ef54668b424fd1a849e8df3",
+    "unist-util-visit": "4b3c728d0392d7683dc2b6eefc1f0e60b90480e5b0746835ffcafc45bc35d6d0"
+  }
+}

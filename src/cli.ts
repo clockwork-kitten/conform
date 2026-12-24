@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
+import { canonical, ResolutionError } from "./common.js";
 
-const usage = `Conform — scaffold only; no operations enabled
+const usage = `Conform — lock resolution; other commands reserved
   conform check --profile static|executing|full --base <sha> --format json|human|agent|github
   conform fix --profile <named>
   conform sync
@@ -11,6 +12,7 @@ const usage = `Conform — scaffold only; no operations enabled
   conform exceptions report --as-of YYYY-MM-DD`;
 
 const usageError = 2;
+const resolutionFailure = 1;
 const profiles = ["static", "executing", "full"];
 const formats = ["json", "human", "agent", "github"];
 const baselineActions = ["create", "migrate", "shrink"];
@@ -57,6 +59,21 @@ function recognized([command, ...args]: string[]): boolean {
 const args = process.argv.slice(2);
 if (args.length === 1 && args[0] === "--help") {
   console.log(usage);
+} else if (args.length === 1 && args[0] === "lock") {
+  try {
+    const { writeLock } = await import("./lock.js");
+    const lock = await writeLock(process.cwd());
+    console.log(lock.bundleId, lock.effectivePolicyHash);
+  } catch (error) {
+    process.exitCode = resolutionFailure;
+    const failure = error instanceof ResolutionError
+      ? error : new ResolutionError("lock resolution failed");
+    console.error(canonical({
+      classification: failure.classification,
+      completionState: failure.completionState,
+      reason: failure.reason,
+    }));
+  }
 } else {
   process.exitCode = usageError;
   let reserved = false;

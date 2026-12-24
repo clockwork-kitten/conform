@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
@@ -14,7 +14,8 @@ const pins = {
 };
 
 test("exact registry dependencies, one installation per component", () => {
-  assert.deepEqual(manifest.dependencies, pins);
+  assert.deepEqual(Object.fromEntries(Object.entries(manifest.dependencies)
+    .filter(([name]) => name.startsWith("@clockwork-kitten/"))), pins);
   for (const [name, version] of Object.entries(pins)) {
     const path = `node_modules/${name}`;
     assert.deepEqual(
@@ -42,7 +43,7 @@ function installConsumer(cwd, pack) {
       version: pack.version,
       resolved,
       integrity: pack.integrity,
-      dependencies: pins,
+      dependencies: manifest.dependencies,
       bin: manifest.bin,
     },
   };
@@ -63,7 +64,7 @@ function installConsumer(cwd, pack) {
 }
 
 test("isolated packed ESM, types, owner results and installed command surface", (t) => {
-  const cwd = mkdtempSync(join(tmpdir(), "conform-consumer-"));
+  const cwd = realpathSync(mkdtempSync(join(tmpdir(), "conform-consumer-")));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const [pack] = JSON.parse(
     execFileSync("npm", [
@@ -76,10 +77,17 @@ test("isolated packed ESM, types, owner results and installed command surface", 
   );
   assert.deepEqual(pack.files.map((file) => file.path).sort(), [
     "README.md",
+    "bundles/t0.json",
     "dist/cli.d.ts",
     "dist/cli.js",
+    "dist/common.d.ts",
+    "dist/common.js",
     "dist/index.d.ts",
     "dist/index.js",
+    "dist/installation.d.ts",
+    "dist/installation.js",
+    "dist/lock.d.ts",
+    "dist/lock.js",
     "package.json",
   ]);
   installConsumer(cwd, pack);
@@ -99,7 +107,7 @@ test("isolated packed ESM, types, owner results and installed command surface", 
     ],
     { cwd, stdio: "inherit" },
   );
-  execFileSync(process.execPath, ["consumer.mjs"], { cwd, stdio: "inherit" });
+  execFileSync(process.execPath, ["--permission", "--allow-fs-read=*", `--allow-fs-write=${cwd}`, "consumer.mjs"], { cwd, stdio: "inherit" });
 
   const cli = (args) =>
     spawnSync(join(cwd, "node_modules/.bin/conform"), args.split(" "), {
@@ -108,13 +116,19 @@ test("isolated packed ESM, types, owner results and installed command surface", 
     });
   const help = cli("--help");
   assert.equal(help.status, 0);
-  assert.match(help.stdout, /scaffold only/);
+  assert.match(help.stdout, /lock resolution/);
+  const resolution = cli("lock");
+  assert.equal(resolution.status, 1);
+  assert.deepEqual(JSON.parse(resolution.stderr), {
+    classification: "fail",
+    completionState: "compatibility-failure",
+    reason: "npm package source",
+  });
   for (const args of [
     "check --profile static --base abc1234 --format json",
     "fix --profile named",
     "sync",
     "compare --previous last.json",
-    "lock",
     "baseline create",
     "baseline migrate",
     "baseline shrink",
