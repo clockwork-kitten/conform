@@ -86,7 +86,9 @@ From a trusted checkout with authenticated `gh`, run
 `node scripts/ci-supersession.mjs refs/heads/main` or pass an open PR number
 instead. This local tool uses GET only. It compares the head before and after
 reading Conform scaffold runs and orders them by workflow run number, not
-delivery time. Push matching relies on `check.yml` accepting only main branch
+delivery time. A newer run with incomplete identity blocks the report unless
+another field proves it belongs to a different scope.
+Push matching relies on `check.yml` accepting only main branch
 pushes, never tags. Revisit that assumption if triggers or callers change.
 
 `stale` lists active first-attempt run IDs on older, different revisions in

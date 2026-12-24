@@ -25,7 +25,7 @@ function run(number, overrides = {}) {
 
 function snapshot(runs, target = "7", finalHead = head, count = runs.length) {
   let listed = false;
-  return diagnose(target, (path) => {
+  return diagnose(target, (path, ...flags) => {
     const sha = listed ? finalHead : head;
     if (path === "git/ref/heads/main") return { object: { sha } };
     if (path === "pulls/7") return { state: "open", head: { sha } };
@@ -34,8 +34,12 @@ function snapshot(runs, target = "7", finalHead = head, count = runs.length) {
       path,
       `actions/workflows/465836224/runs?event=${event}&per_page=100`,
     );
+    assert.deepEqual(flags, ["--paginate", "--slurp"]);
     listed = true;
-    return [{ total_count: count, workflow_runs: runs }];
+    return [runs.slice(0, 1), runs.slice(1)].map((workflow_runs) => ({
+      total_count: count,
+      workflow_runs,
+    }));
   });
 }
 
@@ -49,13 +53,39 @@ for (const [target, event] of [
         run(2, { event, status: "in_progress" }),
         run(3, { event }),
         run(1, { event, status: "pending" }),
-        run(4, { event, head_branch: "other", pull_requests: [{ number: 8 }] }),
+        run(4, {
+          event,
+          path: undefined,
+          head_branch: "other",
+          pull_requests: [{ number: 8 }],
+        }),
       ],
       target,
     );
     assert.equal(report.latest, 1003);
     assert.deepEqual(report.stale, [1002, 1001]);
     assert.equal(report.cancellation, "withheld");
+  });
+
+  test(`${event}: incomplete newer identity blocks an otherwise stale report`, () => {
+    for (const change of [
+      { path: undefined },
+      { path: " " },
+      { repository: null },
+      { repository: {} },
+      { workflow_id: undefined },
+      { workflow_id: "465836224" },
+      { event: null },
+      { head_branch: [], pull_requests: [null] },
+    ]) {
+      const report = snapshot(
+        [run(1, { event }), run(3, { event }), run(4, { event, ...change })],
+        target,
+      );
+      assert.equal(report.latest, undefined);
+      assert.deepEqual(report.stale, []);
+      assert.equal(report.cancellation, "withheld");
+    }
   });
 }
 

@@ -5,6 +5,31 @@ const repository = "clockwork-kitten/conform";
 const workflow = 465836224;
 const sha = /^[0-9a-f]{40}$/;
 const positive = (value) => Number.isSafeInteger(value) && value > 0;
+const text = (value) =>
+  typeof value === "string" && value.trim() === value && value.length > 0;
+
+function scopeOf(run, event, target) {
+  const pr =
+    Array.isArray(run.pull_requests) && run.pull_requests.length === 1
+      ? run.pull_requests[0]?.number
+      : undefined;
+  const fields = [
+    [run.repository?.full_name, repository, text],
+    [run.workflow_id, workflow, positive],
+    [run.path, ".github/workflows/check.yml", text],
+    [run.event, event, text],
+    // check.yml admits only branch pushes to main, never tags.
+    event === "push"
+      ? [run.head_branch, "main", text]
+      : [pr, Number(target), positive],
+  ];
+  let scope = "matching";
+  for (const [value, expected, valid] of fields) {
+    if (!valid(value)) scope = "unknown";
+    else if (value !== expected) return "other";
+  }
+  return scope;
+}
 
 function get(path, ...flags) {
   return JSON.parse(
@@ -51,27 +76,13 @@ export function diagnose(target, read = get) {
     return { ...report, reason: "incomplete or ambiguous run inventory" };
   }
 
-  const ordinary = runs.filter(
-    (run) =>
-      run.repository.full_name === repository &&
-      run.workflow_id === workflow &&
-      run.path === ".github/workflows/check.yml" &&
-      run.event === event,
-  );
-  // check.yml admits only branch pushes to main, never tags.
-  const associated = (run) =>
-    push
-      ? Boolean(run.head_branch)
-      : run.pull_requests?.length === 1 &&
-        positive(run.pull_requests[0].number);
-  const [latest, ...older] = ordinary
-    .filter(
-      (run) =>
-        associated(run) &&
-        (push
-          ? run.head_branch === "main"
-          : run.pull_requests[0].number === Number(target)),
-    )
+  const scoped = runs.map((run) => ({
+    run,
+    scope: scopeOf(run, event, target),
+  }));
+  const [latest, ...older] = scoped
+    .filter(({ scope }) => scope === "matching")
+    .map(({ run }) => run)
     .sort((a, b) => b.run_number - a.run_number);
   if (
     !latest ||
@@ -80,13 +91,14 @@ export function diagnose(target, read = get) {
     currentHead() !== head ||
     latest.run_attempt !== 1 ||
     latest.referenced_workflows?.length !== 0 ||
-    ordinary.some(
-      (run) => run.run_number > latest.run_number && !associated(run),
+    scoped.some(
+      ({ run, scope }) =>
+        run.run_number > latest.run_number && scope === "unknown",
     )
   ) {
     return {
       ...report,
-      reason: "unverified head, association, caller or attempt",
+      reason: "unverified head, run identity, caller or attempt",
     };
   }
 
