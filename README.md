@@ -79,3 +79,21 @@ uses the synthetic bundle ID `scaffold-negative-v1` and deliberately invalid
 input digest. Expected `(completion, classification, findings)`:
 Canon `(integrity-failure, fail, 1)`; Crucible `(compatibility-failure, fail, 0)`.
 These are negative test expectations, not a compatibility claim.
+
+## Inspect stale CI (report only)
+
+From a trusted checkout with authenticated `gh`, run
+`node scripts/ci-supersession.mjs refs/heads/main` or pass an open PR number
+instead. This local tool uses GET only. It compares the head before and after
+reading Conform scaffold runs and orders them by workflow run number, not
+delivery time. A newer run with incomplete identity blocks the report unless
+another field proves it belongs to a different scope.
+Push matching relies on `check.yml` accepting only main branch
+pushes, never tags. Revisit that assumption if triggers or callers change.
+
+`stale` lists active first-attempt run IDs on older, different revisions in
+that scope. Retries are never candidates. Check `reason`: a refusal or API
+error is not a clean bill of health. No snapshot can atomically protect newer
+pending or running work, so there is no cancellation or concurrency group.
+No runner savings are claimed. On discrepancies, retain run links and escalate
+to maintainers; stop using or revert the diagnostic without changing CI gates.
