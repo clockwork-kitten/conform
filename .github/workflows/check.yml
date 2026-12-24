@@ -11,7 +11,7 @@ jobs:
   check:
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]
         node: [24, 26]
     runs-on: ${{ matrix.os }}
     steps:
@@ -22,3 +22,61 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run check
+
+  macos:
+    name: check (macos-latest)
+    runs-on: macos-latest
+    outputs:
+      node24: ${{ steps.node24.outcome }}
+      node26: ${{ steps.node26.outcome }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: node24
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        id: prepared
+        with:
+          path: node26
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        id: setup24
+        with:
+          node-version: 24
+      - name: Check Node 24
+        id: node24
+        working-directory: node24
+        env:
+          npm_config_cache: ${{ runner.temp }}/npm-24
+        run: |
+          node -e "require('node:assert/strict').equal(process.versions.node.split('.')[0], '24')"
+          npm --version
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run check
+
+      - uses: actions/setup-node@v4
+        id: setup26
+        if: ${{ !cancelled() && steps.prepared.outcome == 'success' }}
+        with:
+          node-version: 26
+      - name: Check Node 26
+        id: node26
+        if: ${{ !cancelled() && steps.setup26.outcome == 'success' }}
+        working-directory: node26
+        env:
+          npm_config_cache: ${{ runner.temp }}/npm-26
+        run: |
+          node -e "require('node:assert/strict').equal(process.versions.node.split('.')[0], '26')"
+          npm --version
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run check
+
+      - name: Require both macOS versions
+        if: ${{ !cancelled() }}
+        env:
+          NODE24: ${{ steps.node24.outcome }}
+          NODE26: ${{ steps.node26.outcome }}
+        run: |
+          echo "Node 24: $NODE24; Node 26: $NODE26"
+          test "$NODE24" = success && test "$NODE26" = success

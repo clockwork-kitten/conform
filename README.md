@@ -54,6 +54,11 @@ the Crux disposition ledger. Do not redirect old checks to this scaffold.
 Use Node 24 or 26 on Linux or macOS with npm. No Bun runtime, Windows or
 workspace support is claimed. These are scaffold checks, not bundle certification.
 
+CI runs the Linux versions in parallel. The single `check (macos-latest)` job
+runs Node 24 then 26 in separate checkouts with independent npm caches. After
+both checkouts succeed, a Node 24 failure does not suppress Node 26. Both
+version checks must succeed; inspect the named steps for individual results.
+
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm ls @clockwork-kitten/crux
