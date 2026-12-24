@@ -127,12 +127,17 @@ the installed bin and shared Crux resolution. The packed consumer runs
 under Node permissions without network access. `lock-structure-fixture.1`
 exercises schema validation and writer mechanics only. `packed-v1`
 (revision `a` repeated 40 times, fixture bundle `packed-negative-v1`)
-probes both public owners independently with the local tarball digest:
+probes both public owners independently with the local tarball digest,
+no repository configuration and Canon's `resolveMarkdownlintConfig({})`
+defaults. Only the effective policy digest changes between rows:
 
 | Input hash | Canon (completion, classification, findings) | Crucible |
 | --- | --- | --- |
-| Canon | integrity-failure, fail, 1 | compatibility-failure, fail, 0 |
-| Crucible | compatibility-failure, fail, 1 | complete, pass, 12 |
+| Canon | complete, pass, 0 | compatibility-failure, fail, 0 |
+| Crucible | compatibility-failure, fail, 0 | complete, pass, 12 |
 
-Neither owner probe is an integrated verdict. The candidate yields
+Each owner accepts only its own digest, even without repository configuration.
+Passing raw `{}` instead of the resolved defaults is a separate negative
+control: Canon reports `locked-check-configuration-mismatch` with its own
+digest. Neither owner probe is an integrated verdict. The candidate yields
 `compatibility-failure` before orchestration.

@@ -10,6 +10,7 @@ import {
   checkDocumentation,
   getManifest as canonManifest,
   hashEffectivePolicy,
+  resolveMarkdownlintConfig,
 } from "@clockwork-kitten/canon";
 import {
   checkCode,
@@ -74,7 +75,7 @@ const shared = {
 };
 const documentation = {
   files: [],
-  markdownlint: {},
+  markdownlint: resolveMarkdownlintConfig({}),
   repositoryRoot: import.meta.dirname,
 };
 const code = { files: [], engineIntegrity: crucible.package.integrity };
@@ -160,11 +161,12 @@ writeFileSync(policyFile, original);
 assert.equal(existsSync(".conform"), false);
 
 // Probe the owners directly, never turn their partials into an integrated verdict.
-async function probe(digest) {
+async function probe(digest, markdownlint = documentation.markdownlint) {
   const snapshot = {...shared, lock: {...lock, effectivePolicyHash: digest}};
   const docs = await checkDocumentation({
     ...snapshot,
     ...documentation,
+    markdownlint,
     command: "check",
     profile: profile.profileId,
     effectivePolicy: {...effectivePolicy, effectivePolicyHash: digest},
@@ -177,21 +179,31 @@ async function probe(digest) {
     },
   });
   const source = await checkCode({ ...snapshot, ...code, effectivePolicy: policy });
-  return [docs, source].map((partial) => [
+  return [docs, source];
+}
+function summarize(results) {
+  return results.map((partial) => [
     partial.engine.name,
     partial.completionState,
     partial.classification,
     partial.findings.length,
   ]);
 }
-const withCanon = await probe(effectivePolicyHash);
-const withCrucible = await probe(baseHash);
+const canonProbe = await probe(effectivePolicyHash);
+const crucibleProbe = await probe(baseHash);
+const [invalidConfig] = await probe(effectivePolicyHash, {});
+assert.equal(invalidConfig.completionState, "integrity-failure");
+assert.deepEqual(invalidConfig.findings.map(finding => finding.evidence.identity), [
+  "locked-check-configuration-mismatch",
+]);
+const withCanon = summarize(canonProbe);
+const withCrucible = summarize(crucibleProbe);
 assert.deepEqual(withCanon, [
-  ["canon", "integrity-failure", "fail", 1],
+  ["canon", "complete", "pass", 0],
   ["crucible", "compatibility-failure", "fail", 0],
 ]);
 assert.deepEqual(withCrucible, [
-  ["canon", "compatibility-failure", "fail", 1],
+  ["canon", "compatibility-failure", "fail", 0],
   ["crucible", "complete", "pass", 12],
 ]);
 console.log(catalog.bundle.bundleId, "compatibility-failure", lock.bundleId, {withCanon, withCrucible});
