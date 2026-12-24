@@ -1,2 +1,76 @@
-# conform
-Orchestration and aggregation for Clockwork Kitten conformance engines
+# Conform
+
+`@clockwork-kitten/conform` is an independent, compiled Node ESM scaffold.
+It **does not produce a repository verdict**. There is no supported bundle,
+lock resolver, contract rule set, aggregate `ConformResult`, renderer or writer
+in this prerelease. Do not use it as an adopter CI gate.
+
+## API boundary
+
+Import `run` and `checkRepositoryContracts` from `@clockwork-kitten/conform`.
+`run(options: RunOptions): Promise<RunPartials>` takes a caller-prepared
+static snapshot:
+
+- `lock` is an explicit Crux `PolicyLock`; `effectivePolicy` contains the
+  resolved policy, profile, effective hash and any baseline, exceptions and
+  repository policy. No discovery, unlocked fallback or policy resolution.
+- `environment`, `repository`, `scope` and `runId` describe the same snapshot
+  for both engines. `documentation` supplies Canon's repository root, paths
+  and lint settings; `code` supplies Crucible's classified files and observed
+  engine integrity. See [the consumer fixture](test/consumer.mjs) for the shape.
+- `checkRepositoryContracts` checks the presence of the explicit inputs and
+  agreement of the declared hash and profile. It returns `status: "not-implemented"`
+  for the reserved layout, presence and wiring checks. This is not lock or
+  installation verification.
+- `run` calls Canon's `checkDocumentation` and Crucible's `checkCode` via
+  their public roots. It returns `{ contracts, canon, crucible }` with both
+  partials unchanged, including failed classifications, findings, fingerprints
+  and dispositions. Engine exceptions propagate. No rules or suppression
+  semantics are implemented here.
+
+## Clean break
+
+`conform --help` lists the reserved forms:
+
+```text
+conform check --profile static|executing|full --base <sha> --format json|human|agent|github
+conform fix --profile <named>
+conform sync
+conform compare --previous <result>
+conform lock
+conform baseline create|migrate|shrink
+conform exceptions report --as-of YYYY-MM-DD
+```
+
+Only help succeeds. Reserved operations exit 2 with `not-implemented` and
+perform no work. Unknown or legacy inputs exit 2 with migration guidance.
+There are no command, rule-ID or suppression aliases or compatibility modes.
+Keep existing adopters pinned until a supported bundle is available; then
+replace old scripts explicitly and migrate rule and suppression records using
+the Crux disposition ledger. Do not redirect old checks to this scaffold.
+
+## Reproduce
+
+Use Node 24 or 26 on Linux or macOS with npm. No Bun runtime, Windows or
+workspace support is claimed. These are scaffold checks, not bundle certification.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm ls @clockwork-kitten/crux
+npm run check
+```
+
+The runtime dependencies are exactly `@clockwork-kitten/canon@0.2.0-alpha.1`,
+`@clockwork-kitten/crucible@0.1.0-alpha.1` and one
+`@clockwork-kitten/crux@0.1.0-alpha.3`. `package-lock.json` pins registry
+artifacts and integrity for reproducibility; it is not a policy lock.
+
+The check type-checks, compiles, verifies dependencies, packs the distribution
+and installs the tarball offline in a temporary consumer using the frozen
+transitive graph and npm cache from `npm ci`. It verifies ESM, declarations,
+the installed bin, shared Crux resolution and whole-result parity against
+direct engine calls. Fixture `scaffold-v1` (revision `a` repeated 40 times)
+uses the synthetic bundle ID `scaffold-negative-v1` and deliberately invalid
+input digest. Expected `(completion, classification, findings)`:
+Canon `(integrity-failure, fail, 1)`; Crucible `(compatibility-failure, fail, 0)`.
+These are negative test expectations, not a compatibility claim.

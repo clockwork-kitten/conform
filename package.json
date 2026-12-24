@@ -1,0 +1,37 @@
+{
+  "name": "@clockwork-kitten/conform",
+  "version": "2.0.0-alpha.0",
+  "description": "Clockwork Kitten repository-contract and orchestration scaffold",
+  "type": "module",
+  "engines": {
+    "node": "24.x || 26.x"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "conform": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "prepack": "npm run build",
+    "lint": "tsc --noEmit && node --check test/scaffold.test.mjs && node --check test/consumer.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "check": "npm run lint && npm test"
+  },
+  "dependencies": {
+    "@clockwork-kitten/canon": "0.2.0-alpha.1",
+    "@clockwork-kitten/crucible": "0.1.0-alpha.1",
+    "@clockwork-kitten/crux": "0.1.0-alpha.3"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "typescript": "5.9.3"
+  }
+}
